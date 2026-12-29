@@ -1,0 +1,55 @@
+# Copyright © 2018 Intel Corporation
+
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+dep_libm = cc.find_library('m', required : false)
+
+ovltest_link_args = []
+if get_option('default_library') == 'static' and not dep_cairo.found()
+  ovltest_link_args = ['-static']
+endif
+
+modetest = executable(
+  'ovltest',
+  files('bo.c', 'ovltest.c', 'ovltest_script.c'),
+  c_args : [libdrm_c_args, '-Wno-pointer-arith'],
+  include_directories : [inc_root, inc_tests, inc_drm],
+  dependencies : [dep_threads, dep_cairo, dep_libm],
+  link_with : [libdrm, libutil],
+  install : with_install_tests,
+  link_args : ovltest_link_args,
+)
+
+ovltest_state_test = executable(
+  'ovltest-state-test',
+  files('ovltest_state_test.c', 'bo.c', 'ovltest_script.c'),
+  c_args : [libdrm_c_args, '-Wno-pointer-arith'],
+  include_directories : [inc_root, inc_tests, inc_drm],
+  dependencies : [dep_threads, dep_cairo, dep_libm],
+  link_with : [libdrm, libutil],
+)
+test('ovltest-state', ovltest_state_test, timeout : 10)
+
+ovltest_script_test = executable(
+  'ovltest-script-test',
+  files('ovltest_script.c', 'ovltest_script_test.c'),
+  c_args : libdrm_c_args,
+)
+
+test('ovltest-script', ovltest_script_test)

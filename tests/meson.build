@@ -24,6 +24,7 @@ subdir('util')
 subdir('modeprint')
 subdir('proptest')
 subdir('modetest')
+subdir('ovltest')
 subdir('vbltest')
 if with_radeon
   subdir('radeon')
